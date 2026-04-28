@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Roteirizador</title>
+</head>
+
+<body>
+
+  <h1>Roteirizador de Entregas</h1>
+
+  <!-- IMPORTANTE: SEM FORM -->
+  <input type="file" id="fileInput" accept=".xlsx">
+
+  <!-- IMPORTANTE: type="button" -->
+  <button type="button" id="btnEnviar">Gerar Rota</button>
+
+  <p id="status"></p>
+
+  <iframe id="mapa" width="100%" height="500"></iframe>
+
+  <script>
+
+    document.getElementById("btnEnviar").addEventListener("click", async function () {
+
+      const input = document.getElementById("fileInput")
+      const status = document.getElementById("status")
+      const iframe = document.getElementById("mapa")
+
+      if (!input.files.length) {
+        alert("Selecione um arquivo")
+        return
+      }
+
+      const file = input.files[0]
+
+      const formData = new FormData()
+      formData.append("file", file)
+
+      status.innerText = "Processando..."
+      iframe.srcdoc = ""
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/upload", {
+          method: "POST",
+          body: formData
+        })
+
+        const data = await res.json()
+
+        if (data.map_url) {
+          status.innerText = "Rota gerada!"
+
+          const html = await fetch(data.map_url).then(r => r.text())
+
+          iframe.srcdoc = html
+        } else {
+          status.innerText = "Erro ao gerar rota"
+        }
+
+      } catch (e) {
+        console.error(e)
+        status.innerText = "Erro na requisição"
+      }
+
+    })
+
+  </script>
+
+</body>
+</html>
